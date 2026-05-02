@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPALE 27 · Study Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          serif: ['"Instrument Serif"', 'serif'],
+        },
+        colors: {
+          ink: '#0B0F14',
+          paper: '#FAF7F2',
+          card: '#FFFFFF',
+          line: '#E8E4DC',
+          muted: '#5C6573',
+          subtle: '#8A93A1',
+          brand: '#0F2A1F',
+          accent: '#0B7A4E',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { font-family: 'Inter', sans-serif; }
+  body { font-feature-settings: 'cv11','ss01'; }
+  .serif { font-family: 'Instrument Serif', serif; letter-spacing: -0.01em; }
+  .ring-progress { transform: rotate(-90deg); }
+  .ring-progress circle { transition: stroke-dashoffset 0.6s ease; }
+  .grain { background-image: radial-gradient(rgba(0,0,0,0.025) 1px, transparent 1px); background-size: 4px 4px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .nav-item.active { background: #0B0F14; color: white; }
+  .choice-btn { transition: all 0.18s ease; }
+  .choice-btn:hover { border-color: #0B0F14; background: #FAFAF7; }
+  .choice-btn.selected { border-color: #0B7A4E; background: #ECFDF5; }
+  .choice-btn.correct { border-color: #0B7A4E; background: #ECFDF5; }
+  .choice-btn.wrong { border-color: #DC2626; background: #FEF2F2; }
+  ::selection { background: #0B0F14; color: white; }
+</style>
+</head>
+<body class="bg-paper text-ink antialiased">
+
+<div class="min-h-screen flex">
+
+  <!-- SIDEBAR -->
+  <aside class="w-64 shrink-0 border-r border-line bg-card/50 backdrop-blur-sm flex flex-col">
+    <div class="px-6 py-6 border-b border-line">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-ink text-white grid place-items-center font-bold text-sm">C</div>
+        <div>
+          <div class="font-bold text-[15px] leading-tight">CPALE <span class="text-accent">27</span></div>
+          <div class="text-[11px] text-muted leading-tight">Study Dashboard</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-0.5 text-sm">
+      <div class="px-3 pb-2 text-[10px] uppercase tracking-widest text-subtle font-semibold">Overview</div>
+      <a data-screen-link="home" class="nav-item active flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span> Dashboard
+      </a>
+      <a data-screen-link="upload" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-current opacity-50"></span> Upload & Import
+      </a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] uppercase tracking-widest text-subtle font-semibold">Subjects</div>
+      <a data-screen-link="subject" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-2 h-2 rounded-sm bg-emerald-500"></span> FAR
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-2 h-2 rounded-sm bg-indigo-500"></span> AFAR
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-2 h-2 rounded-sm bg-amber-500"></span> AUD
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-2 h-2 rounded-sm bg-rose-500"></span> TAX
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-2 h-2 rounded-sm bg-violet-500"></span> RFBT
+      </a>
+      <a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-2 h-2 rounded-sm bg-cyan-500"></span> MS
+      </a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] uppercase tracking-widest text-subtle font-semibold">Library</div>
+      <a data-screen-link="mcq" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-current opacity-50"></span> MCQ Bank
+      </a>
+      <a data-screen-link="notes" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-muted hover:text-ink hover:bg-stone-100 font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-current opacity-50"></span> Notes Library
+      </a>
+    </nav>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0">
+    <!-- TOPBAR -->
+    <header class="h-16 border-b border-line bg-card/60 backdrop-blur-sm flex items-center justify-between px-10 sticky top-0 z-10">
+      <div>
+        <div class="text-[11px] text-muted">Wednesday, April 29</div>
+        <div class="text-sm font-semibold">Good evening, future CPA</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="server-status" class="hidden items-center gap-2 px-3 h-9 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Live · saving to disk</span>
+        </div>
+        <div id="server-status-offline" class="hidden items-center gap-2 px-3 h-9 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>Demo mode · launch via start-cpale.command</span>
+        </div>
+        <div class="relative">
+          <input placeholder="Search topics, MCQs, notes…" class="w-80 h-9 pl-9 pr-3 rounded-lg border border-line bg-card text-sm placeholder:text-subtle focus:outline-none focus:border-ink" />
+          <svg class="absolute left-3 top-2.5 w-4 h-4 text-subtle" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-200 to-amber-200 grid place-items-center font-bold text-ink text-sm">J</div>
+      </div>
+    </header>
+
+    <!-- ============ HOME ============ -->
+    <section data-screen="home" class="screen active">
+      <div class="p-10 space-y-8">
+
+        <!-- HERO -->
+        <div class="relative overflow-hidden rounded-3xl bg-ink text-white p-10 grain">
+          <div class="relative z-10 grid grid-cols-12 gap-8 items-center">
+            <div class="col-span-7">
+              <div class="text-[11px] uppercase tracking-widest opacity-60">CPALE Batch May 2027</div>
+              <h1 class="serif text-5xl mt-2 leading-tight" id="hero-headline">Welcome.<br/>Let's build your review.</h1>
+              <p class="mt-3 text-white/70 max-w-md text-sm leading-relaxed" id="hero-subline">Upload your first review file to start filling this dashboard with real questions and notes.</p>
+              <div class="mt-6 flex gap-2">
+                <button data-screen-link="upload" class="px-4 h-10 rounded-lg bg-white text-ink font-semibold text-sm hover:bg-stone-200 transition">Upload review file</button>
+                <button id="start-drill-btn" data-screen-link="mcq" class="px-4 h-10 rounded-lg border border-white/20 text-white font-semibold text-sm hover:bg-white/10 transition hidden">Start a drill</button>
+              </div>
+            </div>
+            <div class="col-span-5 grid grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <div class="text-[10px] uppercase tracking-widest opacity-60">MCQs</div>
+                <div class="serif text-3xl mt-1" id="stat-mcq">0</div>
+                <div class="text-[11px] text-white/50 mt-1" id="stat-mcq-sub">none yet</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <div class="text-[10px] uppercase tracking-widest opacity-60">Notes</div>
+                <div class="serif text-3xl mt-1" id="stat-notes">0</div>
+                <div class="text-[11px] text-white/50 mt-1" id="stat-notes-sub">none yet</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <div class="text-[10px] uppercase tracking-widest opacity-60">Days to exam</div>
+                <div class="serif text-3xl mt-1" id="stat-days">—</div>
+                <div class="text-[11px] text-white/50 mt-1">May 2027</div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -right-32 -bottom-32 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl"></div>
+        </div>
+
+        <!-- SUBJECTS GRID -->
+        <div>
+          <div class="flex items-end justify-between mb-4">
+            <h2 class="serif text-2xl">Subjects</h2>
+            <span class="text-xs text-muted">Click a card to open</span>
+          </div>
+          <div id="subjects-grid" class="grid grid-cols-3 gap-4"></div>
+          <div class="hidden grid grid-cols-3 gap-4">
+
+            <!-- FAR -->
+            <a data-screen-link="subject" class="cursor-pointer group rounded-2xl bg-card border border-line p-5 hover:border-ink hover:shadow-sm transition">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-emerald-500"></span>
+                    <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">FAR</span>
+                  </div>
+                  <h3 class="font-semibold mt-2 text-[15px]">Financial Accounting & Reporting</h3>
+                </div>
+                <span class="serif text-3xl text-ink">42<span class="text-base text-muted">%</span></span>
+              </div>
+              <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width:42%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-[11px] text-muted">
+                <span>248 MCQs · 18 notes</span>
+                <span class="text-ink font-medium">Continue →</span>
+              </div>
+            </a>
+
+            <!-- AFAR -->
+            <div class="rounded-2xl bg-card border border-line p-5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-indigo-500"></span>
+                    <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">AFAR</span>
+                  </div>
+                  <h3 class="font-semibold mt-2 text-[15px]">Advanced Financial Accounting</h3>
+                </div>
+                <span class="serif text-3xl text-ink">28<span class="text-base text-muted">%</span></span>
+              </div>
+              <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full bg-indigo-500 rounded-full" style="width:28%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-[11px] text-muted">
+                <span>112 MCQs · 9 notes</span>
+                <span class="text-ink font-medium">Continue →</span>
+              </div>
+            </div>
+
+            <!-- AUD -->
+            <div class="rounded-2xl bg-card border border-line p-5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-amber-500"></span>
+                    <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">AUD</span>
+                  </div>
+                  <h3 class="font-semibold mt-2 text-[15px]">Auditing</h3>
+                </div>
+                <span class="serif text-3xl text-ink">35<span class="text-base text-muted">%</span></span>
+              </div>
+              <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width:35%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-[11px] text-muted">
+                <span>168 MCQs · 14 notes</span>
+                <span class="text-ink font-medium">Continue →</span>
+              </div>
+            </div>
+
+            <!-- TAX -->
+            <div class="rounded-2xl bg-card border border-line p-5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-rose-500"></span>
+                    <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">TAX</span>
+                  </div>
+                  <h3 class="font-semibold mt-2 text-[15px]">Taxation</h3>
+                </div>
+                <span class="serif text-3xl text-ink">21<span class="text-base text-muted">%</span></span>
+              </div>
+              <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full" style="width:21%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-[11px] text-muted">
+                <span>92 MCQs · 6 notes</span>
+                <span class="text-ink font-medium">Continue →</span>
+              </div>
+            </div>
+
+            <!-- RFBT -->
+            <div class="rounded-2xl bg-card border border-line p-5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-violet-500"></span>
+                    <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">RFBT</span>
+                  </div>
+                  <h3 class="font-semibold mt-2 text-[15px]">Regulatory Framework</h3>
+                </div>
+                <span class="serif text-3xl text-ink">38<span class="text-base text-muted">%</span></span>
+              </div>
+              <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full bg-violet-500 rounded-full" style="width:38%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-[11px] text-muted">
+                <span>137 MCQs · 11 notes</span>
+                <span class="text-ink font-medium">Continue →</span>
+              </div>
+            </div>
+
+            <!-- MS -->
+            <div class="rounded-2xl bg-card border border-line p-5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-cyan-500"></span>
+                    <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">MS</span>
+                  </div>
+                  <h3 class="font-semibold mt-2 text-[15px]">Management Services</h3>
+                </div>
+                <span class="serif text-3xl text-ink">24<span class="text-base text-muted">%</span></span>
+              </div>
+              <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full bg-cyan-500 rounded-full" style="width:24%"></div>
+              </div>
+              <div class="mt-3 flex justify-between text-[11px] text-muted">
+                <span>90 MCQs · 7 notes</span>
+                <span class="text-ink font-medium">Continue →</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RECENT ROW -->
+        <div class="grid grid-cols-3 gap-4">
+          <div class="col-span-2 rounded-2xl bg-card border border-line p-6">
+            <div class="flex items-end justify-between mb-5">
+              <div>
+                <h3 class="serif text-xl">Your library at a glance</h3>
+                <p class="text-xs text-muted">Items you've imported, by subject</p>
+              </div>
+            </div>
+            <div id="library-bars" class="space-y-3"></div>
+          </div>
+          <div class="rounded-2xl bg-card border border-line p-6">
+            <h3 class="serif text-xl mb-4">Recent</h3>
+            <ul id="home-recent-list" class="space-y-3 text-sm"></ul>
+            <div id="home-recent-empty" class="hidden text-sm text-muted">Nothing yet — import your first file.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ SUBJECT ============ -->
+    <section data-screen="subject" class="screen">
+      <div class="p-10 space-y-6">
+        <button data-screen-link="home" class="text-xs text-muted hover:text-ink flex items-center gap-1">← Back to Dashboard</button>
+
+        <!-- HEADER -->
+        <div id="subject-header" class="rounded-3xl border p-8 relative overflow-hidden"></div>
+
+        <!-- TOPICS LIST -->
+        <div>
+          <div class="flex items-end justify-between mb-3">
+            <h2 class="serif text-2xl" id="subject-topics-title">Topics</h2>
+            <span class="text-xs text-muted">Click a topic to see its notes</span>
+          </div>
+          <div id="topics-grid" class="grid grid-cols-2 gap-4"></div>
+          <div id="topics-empty" class="hidden rounded-3xl border-2 border-dashed border-line p-12 text-center">
+            <h3 class="serif text-2xl text-ink">No topics here yet</h3>
+            <p class="text-sm text-muted mt-1">Import a file for this subject in <button data-screen-link="upload" class="text-ink font-semibold underline">Upload & Import</button> and topics will appear automatically.</p>
+          </div>
+        </div>
+
+        <button id="subject-drill-btn" data-screen-link="mcq" class="hidden w-full py-4 rounded-2xl bg-ink text-white font-semibold text-sm hover:bg-stone-800 transition">Start MCQ drill →</button>
+      </div>
+    </section>
+
+    <!-- ============ MCQ TRIAL ============ -->
+    <section data-screen="mcq" class="screen">
+      <div class="p-10 max-w-3xl mx-auto space-y-6" id="mcq-root">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- ============ NOTES LIBRARY ============ -->
+    <section data-screen="notes" class="screen">
+      <div class="p-10 space-y-6">
+        <div>
+          <h1 class="serif text-3xl">Notes Library</h1>
+          <p class="text-sm text-muted mt-1">Imported from Kilo Notes · auto-organized by subject and topic</p>
+        </div>
+
+        <div id="notes-filters" class="flex gap-2 text-xs flex-wrap"></div>
+
+        <div id="notes-grid" class="grid grid-cols-3 gap-4"></div>
+
+        <div id="notes-empty" class="hidden rounded-3xl border-2 border-dashed border-line p-12 text-center">
+          <h3 class="serif text-2xl text-ink">No notes imported yet</h3>
+          <p class="text-sm text-muted mt-1">Head to <button data-screen-link="upload" class="text-ink font-semibold underline">Upload & Import</button> to add your first one.</p>
+        </div>
+
+        <div class="hidden grid grid-cols-3 gap-4">
+
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-sm bg-emerald-500"></span><span class="text-[10px] uppercase tracking-widest text-muted font-semibold">FAR · Inventory</span></div>
+            <h3 class="serif text-xl mt-2">FIFO vs Weighted Avg</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">FIFO reflects current costs in inventory; weighted average smooths cost fluctuations by averaging across all purchases in the period.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">
+              <li>· FIFO → newer costs on balance sheet</li>
+              <li>· WA → smoothed COGS</li>
+              <li>· LIFO not allowed under PFRS</li>
+            </ul>
+            <div class="mt-4 text-[10px] text-subtle">2 days ago · Kilo Notes</div>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-sm bg-amber-500"></span><span class="text-[10px] uppercase tracking-widest text-muted font-semibold">AUD · Sampling</span></div>
+            <h3 class="serif text-xl mt-2">Audit Sampling Risks</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Sampling risk is the risk a sample doesn't represent the population. Two types: alpha (efficiency) and beta (effectiveness).</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">
+              <li>· α-risk → over-rely on controls</li>
+              <li>· β-risk → under-rely (waste effort)</li>
+              <li>· Mitigation: stratification</li>
+            </ul>
+            <div class="mt-4 text-[10px] text-subtle">today · Kilo Notes</div>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-sm bg-rose-500"></span><span class="text-[10px] uppercase tracking-widest text-muted font-semibold">TAX · VAT</span></div>
+            <h3 class="serif text-xl mt-2">Output VAT Computation</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Output VAT = Gross sales × 12%. Deduct allowable input VAT to determine VAT payable.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">
+              <li>· Standard rate 12%</li>
+              <li>· Zero-rated: exports, intl. svc</li>
+              <li>· Excludes VAT-exempt sales</li>
+            </ul>
+            <div class="mt-4 text-[10px] text-subtle">yesterday · Kilo Notes</div>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-sm bg-violet-500"></span><span class="text-[10px] uppercase tracking-widest text-muted font-semibold">RFBT · Partnership</span></div>
+            <h3 class="serif text-xl mt-2">Partnership Dissolution</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Dissolution ≠ termination. Order of payment: outside creditors → partner loans → capital → profits.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">
+              <li>· Death/withdrawal dissolves</li>
+              <li>· Continuing partners may form new</li>
+              <li>· Liquidation ≠ dissolution</li>
+            </ul>
+            <div class="mt-4 text-[10px] text-subtle">2d ago · Kilo Notes</div>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-sm bg-cyan-500"></span><span class="text-[10px] uppercase tracking-widest text-muted font-semibold">MS · CVP</span></div>
+            <h3 class="serif text-xl mt-2">CVP Analysis Basics</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Break-even = Fixed costs / Contribution margin per unit. Margin of safety shows cushion above BEP.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">
+              <li>· CM = Sales − Variable</li>
+              <li>· DOL = CM / Operating income</li>
+              <li>· MoS% = (Actual−BE)/Actual</li>
+            </ul>
+            <div class="mt-4 text-[10px] text-subtle">3d ago · Kilo Notes</div>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-sm bg-indigo-500"></span><span class="text-[10px] uppercase tracking-widest text-muted font-semibold">AFAR · Consol</span></div>
+            <h3 class="serif text-xl mt-2">NCI Measurement</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Two methods: full goodwill (NCI at fair value) vs partial goodwill (NCI at proportionate share of net assets).</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">
+              <li>· Full → NCI@FV, more goodwill</li>
+              <li>· Partial → NCI@%NA, less GW</li>
+              <li>· Choice is per acquisition</li>
+            </ul>
+            <div class="mt-4 text-[10px] text-subtle">5d ago · Kilo Notes</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ UPLOAD ============ -->
+    <section data-screen="upload" class="screen">
+      <div class="p-10 max-w-3xl mx-auto space-y-6">
+        <div>
+          <h1 class="serif text-3xl">Upload & Import</h1>
+          <p class="text-sm text-muted mt-1">Drop a parsed JSON from your AI session — it'll auto-route to the right subject and topic.</p>
+        </div>
+
+        <!-- DROP -->
+        <label for="json-file-input" class="block rounded-3xl bg-card border-2 border-dashed border-line p-12 text-center hover:border-ink transition cursor-pointer">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 grid place-items-center">
+            <svg class="w-7 h-7 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.9 5 5 0 019.06-2.36 4 4 0 011.94 7.04M12 12v9m0 0l-3-3m3 3l3-3"/></svg>
+          </div>
+          <h3 class="serif text-xl mt-4">Drop or pick a .json file</h3>
+          <p class="text-xs text-muted mt-1">…or paste the JSON below</p>
+          <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <!-- PASTE -->
+        <div class="rounded-2xl bg-card border border-line overflow-hidden">
+          <div class="px-5 py-3 border-b border-line flex justify-between items-center">
+            <span class="text-xs text-muted font-medium">Paste JSON</span>
+            <button id="import-btn" class="px-4 h-8 rounded-lg bg-ink text-white text-xs font-semibold hover:bg-stone-800 transition">Validate & Import</button>
+          </div>
+          <textarea id="json-paste" class="w-full px-5 py-4 text-xs font-mono text-ink bg-card focus:outline-none resize-none placeholder:text-subtle" rows="8" placeholder='{
+  "type": "mcq",
+  "subject": "FAR",
+  "topic": "Inventory Costing",
+  "items": [...]
+}'></textarea>
+        </div>
+
+        <div id="import-toast" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+
+        <!-- recent imports -->
+        <div>
+          <h3 class="serif text-xl mb-3">Recent imports</h3>
+          <ul id="recent-imports" class="space-y-2"></ul>
+          <div id="recent-empty" class="hidden rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+            Nothing imported yet. Paste a JSON above to begin.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ===========================================================================
+  // Constants & state
+  // ===========================================================================
+  const STORAGE_KEY = 'cpale_imports_v1';
+  const EXAM_DATE = new Date('2027-05-15');
+
+  const SUBJECTS = {
+    FAR:  { name: 'Financial Accounting & Reporting', dot: 'bg-emerald-500', soft: 'bg-emerald-100', softText: 'text-emerald-800', tint: 'from-emerald-50 to-emerald-100 border-emerald-200' },
+    AFAR: { name: 'Advanced Financial Accounting',    dot: 'bg-indigo-500',  soft: 'bg-indigo-100',  softText: 'text-indigo-800',  tint: 'from-indigo-50 to-indigo-100 border-indigo-200' },
+    AUD:  { name: 'Auditing',                          dot: 'bg-amber-500',   soft: 'bg-amber-100',   softText: 'text-amber-800',   tint: 'from-amber-50 to-amber-100 border-amber-200' },
+    TAX:  { name: 'Taxation',                          dot: 'bg-rose-500',    soft: 'bg-rose-100',    softText: 'text-rose-800',    tint: 'from-rose-50 to-rose-100 border-rose-200' },
+    RFBT: { name: 'Regulatory Framework',              dot: 'bg-violet-500',  soft: 'bg-violet-100',  softText: 'text-violet-800',  tint: 'from-violet-50 to-violet-100 border-violet-200' },
+    MS:   { name: 'Management Services',               dot: 'bg-cyan-500',    soft: 'bg-cyan-100',    softText: 'text-cyan-800',    tint: 'from-cyan-50 to-cyan-100 border-cyan-200' },
+    UNKNOWN: { name: 'Unclassified', dot: 'bg-stone-400', soft: 'bg-stone-100', softText: 'text-stone-700', tint: 'from-stone-50 to-stone-100 border-stone-200' },
+  };
+
+  const SUBJECT_ORDER = ['FAR','AFAR','AUD','TAX','RFBT','MS'];
+
+  const state = {
+    notes: [],
+    mcqs: [],
+    activeFilter: 'ALL',
+    activeSubject: 'FAR',
+    activeTopic: null,
+    mcqIdx: 0,
+    serverLive: false,
+  };
+
+  // ===========================================================================
+  // Storage (localStorage primary, optional server sync)
+  // ===========================================================================
+  function loadLocal() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+    catch (e) { return null; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes: state.notes, mcqs: state.mcqs })); }
+    catch (e) {}
+  }
+  async function tryServerLoad() {
+    try {
+      const res = await fetch('/api/imports', { cache: 'no-store' });
+      if (!res.ok) throw new Error('bad');
+      const data = await res.json();
+      state.notes = data.notes || [];
+      state.mcqs = data.mcqs || [];
+      state.serverLive = true;
+      saveLocal();
+      return true;
+    } catch (e) {
+      state.serverLive = false;
+      return false;
+    }
+  }
+
+  async function boot() {
+    const ok = await tryServerLoad();
+    if (!ok) {
+      const local = loadLocal();
+      if (local && (local.notes?.length || local.mcqs?.length)) {
+        state.notes = local.notes || [];
+        state.mcqs = local.mcqs || [];
+      } else {
+        state.notes = [];
+        state.mcqs = [];
+      }
+    }
+    updateBadges();
+    renderAll();
+  }
+
+  function updateBadges() {
+    const live = document.getElementById('server-status');
+    const off = document.getElementById('server-status-offline');
+    live.classList.add('hidden');
+    off.classList.add('hidden');
+    if (state.serverLive) {
+      live.classList.remove('hidden');
+      live.classList.add('flex');
+    }
+  }
+
+  // ===========================================================================
+  // Helpers
+  // ===========================================================================
+  function escapeHTML(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function bySubject() {
+    const out = {};
+    SUBJECT_ORDER.forEach(c => out[c] = { notes:0, mcqs:0, noteFiles:0, mcqFiles:0, topics: new Set() });
+    state.notes.forEach(f => {
+      const s = (f.subject||'UNKNOWN').toUpperCase();
+      if (!out[s]) return;
+      out[s].notes += (f.items?.length || 0);
+      out[s].noteFiles += 1;
+      if (f.topic) out[s].topics.add(f.topic);
+    });
+    state.mcqs.forEach(f => {
+      const s = (f.subject||'UNKNOWN').toUpperCase();
+      if (!out[s]) return;
+      out[s].mcqs += (f.items?.length || 0);
+      out[s].mcqFiles += 1;
+      if (f.topic) out[s].topics.add(f.topic);
+    });
+    return out;
+  }
+
+  function totals() {
+    let n=0, m=0;
+    state.notes.forEach(f => n += (f.items?.length || 0));
+    state.mcqs.forEach(f => m += (f.items?.length || 0));
+    return { notes: n, mcqs: m, noteFiles: state.notes.length, mcqFiles: state.mcqs.length };
+  }
+
+  function navigateTo(screen) {
+    document.querySelectorAll('[data-screen]').forEach(s => s.classList.toggle('active', s.dataset.screen === screen));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const sideNav = document.querySelector(`aside [data-screen-link="${screen}"]`);
+    if (sideNav) sideNav.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===========================================================================
+  // Rendering
+  // ===========================================================================
+  function renderAll() {
+    renderHero();
+    renderSubjectsGrid();
+    renderLibraryBars();
+    renderHomeRecent();
+    renderSubjectDetail();
+    renderNotesFilters();
+    renderNotesGrid();
+    renderRecentImports();
+    renderMCQ();
+  }
+
+  function renderHero() {
+    const t = totals();
+    document.getElementById('stat-mcq').textContent = t.mcqs;
+    document.getElementById('stat-mcq-sub').textContent = t.mcqFiles + ' file' + (t.mcqFiles===1?'':'s');
+    document.getElementById('stat-notes').textContent = t.notes;
+    document.getElementById('stat-notes-sub').textContent = t.noteFiles + ' file' + (t.noteFiles===1?'':'s');
+    const days = Math.max(0, Math.ceil((EXAM_DATE - new Date()) / 86400000));
+    document.getElementById('stat-days').textContent = days;
+
+    const headline = document.getElementById('hero-headline');
+    const subline = document.getElementById('hero-subline');
+    const drillBtn = document.getElementById('start-drill-btn');
+    if (t.notes + t.mcqs === 0) {
+      headline.innerHTML = `Welcome.<br/>Let's build your review.`;
+      subline.textContent = `Upload your first review file to start filling this dashboard with real questions and notes.`;
+      drillBtn.classList.add('hidden');
+    } else {
+      headline.innerHTML = `<span class="text-emerald-300">${t.notes + t.mcqs}</span> items<br/>and counting.`;
+      subline.textContent = t.mcqs > 0 ? `Pick a subject below or jump straight into a drill.` : `Try uploading an MCQ file to unlock drills.`;
+      drillBtn.classList.toggle('hidden', t.mcqs === 0);
+    }
+  }
+
+  function renderSubjectsGrid() {
+    const grid = document.getElementById('subjects-grid');
+    if (!grid) return;
+    const data = bySubject();
+    grid.innerHTML = SUBJECT_ORDER.map(code => {
+      const meta = SUBJECTS[code];
+      const d = data[code];
+      const total = d.notes + d.mcqs;
+      const empty = total === 0;
+      const topicCount = d.topics.size;
+      return `
+        <div data-subject="${code}" class="cursor-pointer rounded-2xl bg-card border ${empty?'border-dashed border-line':'border-line hover:border-ink hover:shadow-sm'} p-5 transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-sm ${meta.dot}"></span>
+                <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">${code}</span>
+              </div>
+              <h3 class="font-semibold mt-2 text-[15px]">${escapeHTML(meta.name)}</h3>
+            </div>
+            <span class="serif text-3xl ${empty?'text-stone-300':'text-ink'}">${topicCount}</span>
+          </div>
+          <div class="mt-4 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+            <div class="h-full ${meta.dot} rounded-full" style="width:${empty?0:Math.min(100, topicCount*20)}%"></div>
+          </div>
+          <div class="mt-3 flex justify-between text-[11px] text-muted">
+            <span>${d.mcqs} MCQs · ${d.notes} notes</span>
+            <span class="${empty?'':'text-ink font-medium'}">${empty?'Empty':'Open →'}</span>
+          </div>
+        </div>`;
+    }).join('');
+    grid.querySelectorAll('[data-subject]').forEach(el => {
+      el.addEventListener('click', () => {
+        state.activeSubject = el.dataset.subject;
+        state.activeTopic = null;
+        state.mcqIdx = 0;
+        renderSubjectDetail();
+        renderMCQ();
+        navigateTo('subject');
+      });
+    });
+  }
+
+  function renderLibraryBars() {
+    const wrap = document.getElementById('library-bars');
+    if (!wrap) return;
+    const data = bySubject();
+    const max = Math.max(1, ...SUBJECT_ORDER.map(c => data[c].notes + data[c].mcqs));
+    wrap.innerHTML = SUBJECT_ORDER.map(code => {
+      const meta = SUBJECTS[code];
+      const d = data[code];
+      const total = d.notes + d.mcqs;
+      const pct = (total / max) * 100;
+      return `
+        <div class="flex items-center gap-3 text-sm">
+          <span class="w-12 text-[11px] text-muted font-semibold">${code}</span>
+          <div class="flex-1 h-3 rounded-full bg-stone-100 overflow-hidden">
+            <div class="h-full ${meta.dot} rounded-full" style="width:${pct}%"></div>
+          </div>
+          <span class="w-24 text-right text-[11px] tabular-nums text-ink font-medium">${total} item${total===1?'':'s'}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function renderHomeRecent() {
+    const list = document.getElementById('home-recent-list');
+    const empty = document.getElementById('home-recent-empty');
+    if (!list) return;
+    const all = [
+      ...state.notes.map(f => ({ ...f, _kind:'notes' })),
+      ...state.mcqs.map(f => ({ ...f, _kind:'mcqs' })),
+    ].slice(0, 6);
+    if (all.length === 0) {
+      list.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    list.innerHTML = all.map(f => {
+      const subj = (f.subject || 'UNKNOWN').toUpperCase();
+      const meta = SUBJECTS[subj] || SUBJECTS.UNKNOWN;
+      const cnt = f.items?.length || 0;
+      const unit = f._kind === 'mcqs' ? `${cnt} MCQs` : `${cnt} note${cnt===1?'':'s'}`;
+      return `
+        <li class="flex items-start gap-3">
+          <div class="w-2 h-2 mt-1.5 rounded-sm ${meta.dot}"></div>
+          <div class="flex-1">
+            <div class="font-medium">${escapeHTML(f.topic || 'Untitled')}</div>
+            <div class="text-[11px] text-muted">${escapeHTML(subj)} · ${unit}</div>
+          </div>
+        </li>`;
+    }).join('');
+  }
+
+  function renderSubjectDetail() {
+    const code = state.activeSubject || 'FAR';
+    const meta = SUBJECTS[code];
+    const data = bySubject()[code];
+
+    const header = document.getElementById('subject-header');
+    if (header) {
+      header.className = `rounded-3xl bg-gradient-to-br ${meta.tint} border p-8 relative overflow-hidden`;
+      header.innerHTML = `
+        <div class="grid grid-cols-12 gap-6 relative z-10">
+          <div class="col-span-8">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-sm ${meta.dot}"></span>
+              <span class="text-[10px] uppercase tracking-widest font-semibold text-ink/80">${code}</span>
+            </div>
+            <h1 class="serif text-5xl mt-2 text-ink">${escapeHTML(meta.name)}</h1>
+            <p class="text-sm mt-3 max-w-md text-ink/70">${data.topics.size} topic${data.topics.size===1?'':'s'} · ${data.notes} note${data.notes===1?'':'s'} · ${data.mcqs} MCQ${data.mcqs===1?'':'s'} imported.</p>
+          </div>
+          <div class="col-span-4 flex items-center justify-end">
+            <div class="text-right">
+              <div class="serif text-6xl text-ink">${data.topics.size}</div>
+              <div class="text-[10px] uppercase tracking-widest text-ink/70">topics</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const grid = document.getElementById('topics-grid');
+    const empty = document.getElementById('topics-empty');
+    const drillBtn = document.getElementById('subject-drill-btn');
+    if (!grid) return;
+
+    const topicMap = {};
+    state.notes.forEach(f => { if ((f.subject||'').toUpperCase() === code) { const t = f.topic || 'Untitled'; if (!topicMap[t]) topicMap[t] = { notes:0, mcqs:0 }; topicMap[t].notes += (f.items?.length||0); }});
+    state.mcqs.forEach(f => { if ((f.subject||'').toUpperCase() === code) { const t = f.topic || 'Untitled'; if (!topicMap[t]) topicMap[t] = { notes:0, mcqs:0 }; topicMap[t].mcqs += (f.items?.length||0); }});
+    const topics = Object.keys(topicMap);
+
+    if (topics.length === 0) {
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      drillBtn.classList.add('hidden');
+    } else {
+      empty.classList.add('hidden');
+      grid.innerHTML = topics.map(t => {
+        const tm = topicMap[t];
+        return `
+          <div data-topic="${escapeHTML(t)}" class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex justify-between items-start gap-3">
+              <h3 class="font-semibold">${escapeHTML(t)}</h3>
+              <span class="w-2 h-2 mt-1.5 rounded-sm ${meta.dot} shrink-0"></span>
+            </div>
+            <div class="mt-4 flex justify-between text-[11px] text-muted">
+              <span>${tm.mcqs} MCQs · ${tm.notes} notes</span>
+              <span class="text-ink font-medium">Open notes →</span>
+            </div>
+          </div>`;
+      }).join('');
+      grid.querySelectorAll('[data-topic]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeTopic = el.dataset.topic;
+          state.activeFilter = code;
+          renderNotesFilters();
+          renderNotesGrid();
+          navigateTo('notes');
+        });
+      });
+      if (data.mcqs > 0) {
+        drillBtn.classList.remove('hidden');
+        drillBtn.textContent = `Start MCQ drill in ${code} →`;
+      } else {
+        drillBtn.classList.add('hidden');
+      }
+    }
+  }
+
+  function renderNotesFilters() {
+    const wrap = document.getElementById('notes-filters');
+    if (!wrap) return;
+    const data = bySubject();
+    const t = totals();
+    const filters = [['ALL', t.notes], ...SUBJECT_ORDER.map(c => [c, data[c].notes])];
+    wrap.innerHTML = filters.map(([key, n]) => {
+      const active = state.activeFilter === key;
+      const label = key === 'ALL' ? `All · ${n}` : `${key} ${n}`;
+      const cls = active ? 'px-3 py-1.5 rounded-full bg-ink text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-card border border-line text-muted font-medium hover:text-ink';
+      return `<button data-filter="${key}" class="${cls}">${escapeHTML(label)}</button>`;
+    }).join('');
+    if (state.activeTopic) {
+      wrap.insertAdjacentHTML('beforeend', `
+        <button id="clear-topic" class="px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 text-amber-900 font-semibold flex items-center gap-2">
+          <span>Topic: ${escapeHTML(state.activeTopic)}</span>
+          <span>✕</span>
+        </button>`);
+      document.getElementById('clear-topic').addEventListener('click', () => {
+        state.activeTopic = null;
+        renderNotesFilters();
+        renderNotesGrid();
+      });
+    }
+    wrap.querySelectorAll('[data-filter]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.activeFilter = b.dataset.filter;
+        state.activeTopic = null;
+        renderNotesFilters();
+        renderNotesGrid();
+      });
+    });
+  }
+
+  function renderNotesGrid() {
+    const grid = document.getElementById('notes-grid');
+    const empty = document.getElementById('notes-empty');
+    if (!grid) return;
+    const cards = [];
+    state.notes.forEach(file => {
+      const subj = (file.subject || 'UNKNOWN').toUpperCase();
+      if (state.activeFilter !== 'ALL' && state.activeFilter !== subj) return;
+      if (state.activeTopic && file.topic !== state.activeTopic) return;
+      const meta = SUBJECTS[subj] || SUBJECTS.UNKNOWN;
+      const parentTopic = file.topic || '';
+      (file.items || []).forEach(item => {
+        const keyPoints = (item.key_points || []).slice(0, 5).map(p => `<li>· ${escapeHTML(p)}</li>`).join('');
+        const formulas = (item.formulas || []).filter(Boolean);
+        const formulasHTML = formulas.length ? `<div class="mt-3 rounded-md bg-stone-100 px-3 py-2 text-[11px] font-mono text-ink">${formulas.map(escapeHTML).join('<br/>')}</div>` : '';
+        cards.push(`
+          <div class="rounded-2xl bg-card border border-line p-5 hover:border-ink transition cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-sm ${meta.dot}"></span>
+              <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">${escapeHTML(subj)} · ${escapeHTML(item.topic || parentTopic)}</span>
+            </div>
+            <h3 class="serif text-xl mt-2">${escapeHTML(item.title || 'Untitled')}</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">${escapeHTML(item.summary || '')}</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-ink">${keyPoints}</ul>
+            ${formulasHTML}
+            <div class="mt-4 text-[10px] text-subtle">From: ${escapeHTML(parentTopic)}</div>
+          </div>`);
+      });
+    });
+    if (cards.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); }
+    else { empty.classList.add('hidden'); grid.innerHTML = cards.join(''); }
+  }
+
+  function renderRecentImports() {
+    const list = document.getElementById('recent-imports');
+    const empty = document.getElementById('recent-empty');
+    if (!list) return;
+    const all = [
+      ...state.notes.map((f,i) => ({ ...f, _kind:'notes', _idx:i })),
+      ...state.mcqs.map((f,i) => ({ ...f, _kind:'mcqs', _idx:i })),
+    ];
+    if (all.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+    empty.classList.add('hidden');
+    list.innerHTML = all.map(f => {
+      const subj = (f.subject || 'UNKNOWN').toUpperCase();
+      const meta = SUBJECTS[subj] || SUBJECTS.UNKNOWN;
+      const cnt = f.items?.length || 0;
+      const unit = f._kind === 'mcqs' ? `${cnt} MCQs` : `${cnt} note${cnt===1?'':'s'}`;
+      return `
+        <li class="flex items-center justify-between p-4 rounded-xl bg-card border border-line">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-sm ${meta.dot}"></span>
+            <div>
+              <div class="font-medium text-sm">${escapeHTML(f.topic || 'Untitled')}</div>
+              <div class="text-[11px] text-muted">${escapeHTML(subj)} · ${unit}${f._filename?' · '+escapeHTML(f._filename):''}</div>
+            </div>
+          </div>
+          <button data-del-kind="${f._kind}" data-del-idx="${f._idx}" class="text-[10px] uppercase tracking-widest text-rose-700 font-bold hover:bg-rose-50 px-2 py-0.5 rounded">Remove</button>
+        </li>`;
+    }).join('');
+    list.querySelectorAll('[data-del-kind]').forEach(b => {
+      b.addEventListener('click', () => {
+        const kind = b.dataset.delKind;
+        const idx = +b.dataset.delIdx;
+        if (!confirm('Remove this import?')) return;
+        if (kind === 'notes') state.notes.splice(idx, 1);
+        else state.mcqs.splice(idx, 1);
+        saveLocal();
+        renderAll();
+      });
+    });
+  }
+
+  function renderMCQ() {
+    const root = document.getElementById('mcq-root');
+    if (!root) return;
+    const code = state.activeSubject || 'FAR';
+    const meta = SUBJECTS[code];
+    const subjectMCQs = state.mcqs.filter(f => (f.subject||'').toUpperCase() === code);
+
+    if (subjectMCQs.length === 0) {
+      root.innerHTML = `
+        <button data-screen-link="subject" class="text-xs text-muted hover:text-ink">← Back</button>
+        <div class="rounded-3xl border-2 border-dashed border-line p-12 text-center">
+          <h3 class="serif text-3xl text-ink">No MCQs in ${escapeHTML(code)} yet</h3>
+          <p class="text-sm text-muted mt-2 max-w-md mx-auto">Upload an MCQ JSON for this subject and the drill will load here automatically.</p>
+          <button data-screen-link="upload" class="mt-6 px-5 h-11 rounded-xl bg-ink text-white font-semibold text-sm hover:bg-stone-800 transition">Go to Upload</button>
+        </div>`;
+      bindScreenLinks();
+      return;
+    }
+
+    const file = subjectMCQs[0];
+    const items = file.items || [];
+    if (state.mcqIdx >= items.length) state.mcqIdx = 0;
+    const q = items[state.mcqIdx];
+    const choices = q.choices || {};
+
+    root.innerHTML = `
+      <div class="flex justify-between items-center">
+        <button data-screen-link="subject" class="text-xs text-muted hover:text-ink">← Exit drill</button>
+        <div class="flex items-center gap-3">
+          <span class="text-[10px] uppercase tracking-widest text-muted font-semibold">${code} · ${escapeHTML(file.topic || '')}</span>
+          <span class="text-xs text-ink font-bold tabular-nums">${state.mcqIdx + 1} / ${items.length}</span>
+        </div>
+      </div>
+      <div class="h-1 rounded-full bg-stone-100 overflow-hidden">
+        <div class="h-full bg-ink" style="width:${((state.mcqIdx+1)/items.length)*100}%"></div>
+      </div>
+      <div class="rounded-3xl bg-card border border-line p-8 shadow-sm">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="px-2 py-0.5 text-[10px] uppercase tracking-widest font-bold rounded ${meta.soft} ${meta.softText}">${code}</span>
+          ${q.difficulty ? `<span class="px-2 py-0.5 text-[10px] uppercase tracking-widest font-bold rounded bg-stone-100 text-muted">${escapeHTML(q.difficulty)}</span>` : ''}
+        </div>
+        <h2 class="serif text-2xl leading-snug text-ink">${escapeHTML(q.question || '')}</h2>
+        <div class="mt-6 space-y-3" id="mcq-choices">
+          ${['A','B','C','D'].filter(k => choices[k] !== undefined).map(k => `
+            <button data-choice="${k}" class="choice-btn w-full text-left px-5 py-4 rounded-xl border border-line bg-card flex items-center gap-4">
+              <span class="w-8 h-8 rounded-full border border-line grid place-items-center font-bold text-sm">${k}</span>
+              <span class="text-sm text-ink">${escapeHTML(choices[k])}</span>
+            </button>`).join('')}
+        </div>
+        <div id="mcq-explanation" class="hidden"></div>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-muted">Click an answer to reveal the explanation</span>
+        <button id="mcq-next" class="px-5 h-11 rounded-xl bg-ink text-white font-semibold text-sm hover:bg-stone-800 transition">Next question →</button>
+      </div>`;
+
+    bindScreenLinks();
+    document.querySelectorAll('#mcq-choices [data-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const choice = btn.dataset.choice;
+        const isCorrect = q.answer === choice;
+        document.querySelectorAll('#mcq-choices [data-choice]').forEach(b => {
+          const k = b.dataset.choice;
+          b.classList.remove('selected','correct','wrong');
+          if (q.answer && k === q.answer) b.classList.add('correct');
+          if (k === choice && !isCorrect) b.classList.add('wrong');
+          b.disabled = true;
+        });
+        const exp = document.getElementById('mcq-explanation');
+        exp.className = `mt-6 rounded-xl p-5 ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+        exp.innerHTML = `
+          <div class="text-[11px] uppercase tracking-widest font-bold mb-2">${isCorrect ? 'Correct' : 'Not quite'}${q.answer ? ' · Answer: ' + escapeHTML(q.answer) : ''}</div>
+          <p class="text-sm leading-relaxed">${escapeHTML(q.explanation || 'No explanation provided.')}</p>`;
+      });
+    });
+    document.getElementById('mcq-next')?.addEventListener('click', () => {
+      state.mcqIdx = (state.mcqIdx + 1) % items.length;
+      renderMCQ();
+    });
+  }
+
+  // ===========================================================================
+  // Toast & import
+  // ===========================================================================
+  function toast(msg, kind='success') {
+    const el = document.getElementById('import-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = kind === 'success'
+      ? 'rounded-xl px-4 py-3 text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-900'
+      : 'rounded-xl px-4 py-3 text-sm font-medium bg-rose-50 border border-rose-200 text-rose-900';
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 4500);
+  }
+
+  async function importJSON(rawText) {
+    let parsed;
+    try { parsed = JSON.parse(rawText); }
+    catch (e) { return toast('Not valid JSON: ' + e.message, 'error'); }
+    if (!parsed || !parsed.type || (parsed.type !== 'notes' && parsed.type !== 'mcq')) {
+      return toast(`Missing or invalid "type" — should be "notes" or "mcq".`, 'error');
+    }
+
+    if (state.serverLive) {
+      try {
+        const res = await fetch('/api/import', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(parsed) });
+        const data = await res.json();
+        if (!data.ok) return toast(data.error || 'Import failed', 'error');
+        toast(`Saved as ${data.saved}`, 'success');
+        await tryServerLoad();
+        document.getElementById('json-paste').value = '';
+        renderAll();
+        return;
+      } catch (e) {/* fall through to local */}
+    }
+    if (parsed.type === 'notes') state.notes.push(parsed);
+    else state.mcqs.push(parsed);
+    saveLocal();
+    document.getElementById('json-paste').value = '';
+    toast('Imported. Saved in your browser.', 'success');
+    renderAll();
+  }
+
+  // ===========================================================================
+  // Bindings
+  // ===========================================================================
+  function bindScreenLinks() {
+    document.querySelectorAll('[data-screen-link]').forEach(el => {
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', () => navigateTo(el.getAttribute('data-screen-link')));
+    });
+  }
+  bindScreenLinks();
+
+  document.getElementById('import-btn').addEventListener('click', () => {
+    const text = document.getElementById('json-paste').value.trim();
+    if (!text) return toast('Paste a JSON first.', 'error');
+    importJSON(text);
+  });
+  document.getElementById('json-file-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    importJSON(text);
+    e.target.value = '';
+  });
+
+  // ===========================================================================
+  // Boot
+  // ===========================================================================
+  boot();
+</script>
+</body>
+</html>
